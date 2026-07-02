@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Absensi SMAN 1 Kota Depok</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background-color: #f0f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+.navbar-brand img { height: 40px; margin-right: 10px; border-radius: 8px; }
+
+.card { border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: none; margin-bottom: 20px; }
+.card-header {
+background: linear-gradient(135deg, #0d6efd, #0a58ca);
+color: white;
+border-radius: 12px 12px 0 0 !important;
+padding: 15px 20px;
+font-weight: 600;
+}
+
+.badge-status { padding: 6px 14px; border-radius: 20px; font-weight: 500; font-size: 0.8rem; }
+.badge-hadir { background: #d4edda; color: #155724; }
+.badge-izin { background: #fff3cd; color: #856404; }
+.badge-sakit { background: #cce5ff; color: #004085; }
+.badge-alpha { background: #f8d7da; color: #721c24; }
+.badge-terlambat { background: #e2e3e5; color: #383d41; }
+.badge-belum { background: #f1f3f5; color: #6c757d; }
+
+.badge-role { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.badge-role-admin { background: #dc3545; color: white; }
+.badge-role-guru { background: #0d6efd; color: white; }
+.badge-role-murid { background: #198754; color: white; }
+
+.page-section { display: none; animation: fadeIn 0.3s ease; }
+.page-section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.sidebar-menu {
+background: white;
+border-radius: 12px;
+padding: 10px 0;
+box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+.sidebar-menu .menu-item {
+padding: 12px 20px;
+cursor: pointer;
+transition: all 0.2s;
+border-left: 4px solid transparent;
+display: flex;
+align-items: center;
+gap: 12px;
+color: #495057;
+text-decoration: none;
+}
+.sidebar-menu .menu-item:hover { background: #f8f9fa; border-left-color: #0d6efd; }
+.sidebar-menu .menu-item.active { background: #e7f1ff; border-left-color: #0d6efd; color: #0d6efd; font-weight: 600; }
+.sidebar-menu .menu-item i { font-size: 1.2rem; width: 24px; text-align: center; }
+
+.kelas-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+gap: 15px;
+}
+.kelas-card {
+background: white;
+border-radius: 12px;
+padding: 20px;
+text-align: center;
+box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+transition: all 0.2s;
+border: 2px solid transparent;
+}
+.kelas-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); border-color: #0d6efd; }
+.kelas-card .nama-kelas { font-weight: 700; font-size: 1.1rem; color: #212529; }
+.kelas-card .jml-siswa { font-size: 0.85rem; color: #6c757d; }
+
+.modal-content { border-radius: 16px; border: none; }
+.modal-header { border-bottom: none; padding-bottom: 0; }
+.modal-footer { border-top: none; padding-top: 0; }
+
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+
+.login-container {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 50%, #084298 100%);
+padding: 20px;
+}
+.login-container .card {
+border-radius: 20px;
+overflow: hidden;
+max-width: 440px;
+width: 100%;
+box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.login-container .card-header {
+background: white;
+padding: 40px 30px 20px 30px;
+text-align: center;
+border-bottom: none;
+}
+.login-container .card-header .logo-icon {
+width: 80px;
+height: 80px;
+border-radius: 50%;
+background: linear-gradient(135deg, #0d6efd, #0a58ca);
+display: flex;
+align-items: center;
+justify-content: center;
+margin: 0 auto 15px;
+font-size: 2.5rem;
+color: white;
+box-shadow: 0 8px 25px rgba(13,110,253,0.3);
+}
+.login-container .card-header h3 { color: #212529; font-weight: 700; font-size: 1.5rem; margin: 0; }
+.login-container .card-header p { color: #6c757d; font-size: 0.9rem; margin: 5px 0 0; }
+.login-container .card-body { padding: 20px 30px 35px 30px; }
+.login-container .form-control {
+border-radius: 12px;
+padding: 12px 16px;
+border: 2px solid #e9ecef;
+transition: all 0.3s;
+}
+.login-container .form-control:focus {
+border-color: #0d6efd;
+box-shadow: 0 0 0 4px rgba(13,110,253,0.15);
+}
+.login-container .btn-login {
+border-radius: 12px;
+padding: 12px;
+font-weight: 600;
+background: linear-gradient(135deg, #0d6efd, #0a58ca);
+border: none;
+transition: all 0.3s;
+}
+.login-container .btn-login:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 25px rgba(13,110,253,0.4);
+}
+.login-container .login-footer {
+text-align: center;
+margin-top: 15px;
+color: #adb5bd;
+font-size: 0.8rem;
+}
+
+.status-btn {
+width: 55px; height: 55px; border-radius: 12px; border: 3px solid #dee2e6; background: white; font-size: 1.5rem;
+display: inline-flex; align-items: center; justify-content: center; margin: 2px; flex-direction: column; cursor: pointer;
+transition: all 0.2s;
+}
+.status-btn:hover { transform: scale(1.05); border-color: #0d6efd; }
+.status-btn.active { border-color: #0d6efd; background: #e7f1ff; box-shadow: 0 0 0 3px rgba(13,110,253,0.3); }
+.status-btn.hadir.active { border-color: #198754; background: #d4edda; }
+.status-btn.izin.active { border-color: #ffc107; background: #fff3cd; }
+.status-btn.sakit.active { border-color: #0dcaf0; background: #cce5ff; }
+.status-btn.alpha.active { border-color: #dc3545; background: #f8d7da; }
+.status-btn.terlambat.active { border-color: #6c757d; background: #e2e3e5; }
+.status-label { font-size: 0.6rem; display: block; margin-top: 1px; color: #6c757d; }
+.status-select-wrapper { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+.status-summary {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+gap: 8px;
+margin-bottom: 15px;
+}
+.status-summary .status-item {
+text-align: center;
+padding: 8px 4px;
+border-radius: 8px;
+background: #f8f9fa;
+border: 1px solid #e9ecef;
+}
+.status-summary .status-item .count { font-size: 1.3rem; font-weight: 700; }
+.status-summary .status-item .label { font-size: 0.7rem; color: #6c757d; }
+.status-summary .status-item.hadir .count { color: #198754; }
+.status-summary .status-item.izin .count { color: #ffc107; }
+.status-summary .status-item.sakit .count { color: #0dcaf0; }
+.status-summary .status-item.alpha .count { color: #dc3545; }
+.status-summary .status-item.terlambat .count { color: #6c757d; }
+.status-summary .status-item.belum .count { color: #adb5bd; }
+
+.upload-area {
+border: 2px dashed #dee2e6; border-radius: 12px; padding: 30px; text-align: center; cursor: pointer;
+background: #f8f9fa; transition: all 0.3s;
+}
+.upload-area:hover { border-color: #0d6efd; background: #f0f7ff; }
+.upload-area.dragover { border-color: #0d6efd; background: #e7f1ff; }
+
+.chart-container { position: relative; height: 280px; width: 100%; }
+.chart-container-sm { position: relative; height: 250px; width: 100%; }
+
+@media print { .no-print { display: none !important; } }
+
+.stat-card { padding: 20px; border-radius: 12px; color: white; text-align: center; }
+.stat-card .icon { font-size: 2.5rem; margin-bottom: 10px; }
+.stat-card .number { font-size: 2.2rem; font-weight: 700; }
+.stat-card .label { font-size: 0.9rem; opacity: 0.9; }
+.bg-primary-gradient { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+.bg-success-gradient { background: linear-gradient(135deg, #198754, #157347); }
+.bg-info-gradient { background: linear-gradient(135deg, #0dcaf0, #0aa2c0); }
+.bg-warning-gradient { background: linear-gradient(135deg, #ffc107, #e0a800); }
+
+.dashboard-header {
+background: linear-gradient(135deg, #0d6efd, #0a58ca);
+border-radius: 16px;
+padding: 25px 30px;
+color: white;
+margin-bottom: 25px;
+}
+.dashboard-header .header-top {
+display: flex;
+align-items: center;
+gap: 20px;
+flex-wrap: wrap;
+}
+.dashboard-header .logo-area { display: flex; align-items: center; gap: 15px; }
+.dashboard-header .logo-area img {
+height: 70px; width: 70px; border-radius: 12px; background: white; padding: 5px; object-fit: contain;
+}
+.dashboard-header .logo-area .logo-placeholder {
+width: 70px; height: 70px; border-radius: 12px; background: rgba(255,255,255,0.2);
+display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
+}
+.dashboard-header .info-area h1 { margin: 0; font-weight: 700; font-size: 1.8rem; }
+.dashboard-header .info-area p { margin: 0; opacity: 0.85; font-size: 0.95rem; }
+.dashboard-header .header-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.dashboard-header .header-right .tahun-info {
+background: rgba(255,255,255,0.2); padding: 6px 18px; border-radius: 25px; font-weight: 600; font-size: 0.9rem;
+}
+.dashboard-header .header-right .tanggal-info { font-size: 0.9rem; opacity: 0.85; }
+.dashboard-header .header-actions {
+margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);
+}
+.dashboard-header .header-actions .btn-outline-light { border-radius: 20px; padding: 5px 20px; font-size: 0.85rem; }
+
+.level-tab { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.level-tab .btn-level {
+padding: 10px 30px; border-radius: 25px; border: 2px solid #dee2e6; background: white; font-weight: 600; cursor: pointer;
+transition: all 0.2s;
+}
+.level-tab .btn-level.active { border-color: #0d6efd; background: #0d6efd; color: white; }
+.level-tab .btn-level:hover:not(.active) { border-color: #0d6efd; background: #f0f7ff; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast-container">
+<div id="toastNotif" class="toast align-items-center text-white border-0" role="alert">
+<div class="d-flex">
+<div class="toast-body" id="toastMessage"></div>
+<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+</div>
+</div>
+</div>
+
+<!-- ================================================================ -->
+<!-- LOGIN PAGE - FIELD KOSONG -->
+<!-- ================================================================ -->
+<div id="loginPage" class="page-section active">
+<div class="login-container">
+<div class="card">
+<div class="card-header">
+<div class="logo-icon" id="loginLogoIcon">
+<i class="bi bi-mortarboard-fill"></i>
+</div>
+<h3 id="loginNamaSekolah">SMAN 1 Kota Depok</h3>
+<p id="loginSubtitle">Sistem Rekapitulasi Absensi</p>
+</div>
+<div class="card-body">
+<form id="loginForm">
+<div class="mb-3">
+<label class="form-label fw-semibold">Username</label>
+<input type="text" id="loginUsername" class="form-control" placeholder="Masukkan username">
+</div>
+<div class="mb-4">
+<label class="form-label fw-semibold">Password</label>
+<input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password">
+</div>
+<button type="submit" class="btn btn-login btn-primary w-100 py-2 fw-semibold">
+<i class="bi bi-box-arrow-in-right me-2"></i> Masuk
+</button>
+</form>
+<div class="login-footer">
+&copy; 2025 <span id="loginFooterNama">SMAN 1 Kota Depok</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ================================================================ -->
+<!-- MAIN APP -->
+<!-- ================================================================ -->
+<div id="mainApp" class="page-section" style="display:none;">
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #0d6efd, #0a58ca);">
+<div class="container-fluid">
+<a class="navbar-brand fw-bold" href="#">
+<img id="navLogo" src="" alt="Logo" style="height:40px; border-radius:8px; background:white; padding:3px; display:none;">
+<span id="navNamaSekolah">SMAN 1 Kota Depok</span>
+</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+<span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="navMenu">
+<ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="#" data-page="dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+<li class="nav-item" id="navKelas"><a class="nav-link" href="#" data-page="kelas"><i class="bi bi-building"></i> Kelas</a></li>
+<li class="nav-item" id="navMurid"><a class="nav-link" href="#" data-page="murid"><i class="bi bi-people"></i> Murid</a></li>
+<li class="nav-item" id="navAbsensi"><a class="nav-link" href="#" data-page="absensi"><i class="bi bi-clipboard-check"></i> Absensi</a></li>
+<li class="nav-item" id="navLaporanKelas"><a class="nav-link" href="#" data-page="laporan_kelas"><i class="bi bi-file-text"></i> Laporan Kelas</a></li>
+<li class="nav-item" id="navLaporanLevel"><a class="nav-link" href="#" data-page="laporan_level"><i class="bi bi-bar-chart"></i> Laporan Level</a></li>
+<li class="nav-item" id="navPengguna"><a class="nav-link" href="#" data-page="pengguna"><i class="bi bi-person-badge"></i> Pengguna</a></li>
+<li class="nav-item" id="navPengaturan"><a class="nav-link" href="#" data-page="pengaturan"><i class="bi bi-gear"></i> Pengaturan</a></li>
+</ul>
+<span class="navbar-text text-white-50 me-3" id="navTahunPelajaran">2025/2026</span>
+<span class="navbar-text text-white-50 me-3" id="navUserRole"></span>
+<button class="btn btn-outline-light btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+</div>
+</div>
+</nav>
+
+<div class="container-fluid mt-3">
+<div class="row">
+<div class="col-lg-2 d-none d-lg-block">
+<div class="sidebar-menu">
+<div class="menu-item active" data-page="dashboard"><i class="bi bi-speedometer2"></i> Dashboard</div>
+<div class="menu-item" data-page="kelas" id="sideKelas"><i class="bi bi-building"></i> Kelas</div>
+<div class="menu-item" data-page="murid" id="sideMurid"><i class="bi bi-people"></i> Murid</div>
+<div class="menu-item" data-page="absensi" id="sideAbsensi"><i class="bi bi-clipboard-check"></i> Absensi</div>
+<div class="menu-item" data-page="laporan_kelas" id="sideLaporanKelas"><i class="bi bi-file-text"></i> Laporan Kelas</div>
+<div class="menu-item" data-page="laporan_level" id="sideLaporanLevel"><i class="bi bi-bar-chart"></i> Laporan Level</div>
+<div class="menu-item" data-page="pengguna" id="sidePengguna"><i class="bi bi-person-badge"></i> Pengguna</div>
+<div class="menu-item" data-page="pengaturan" id="sidePengaturan"><i class="bi bi-gear"></i> Pengaturan</div>
+</div>
+</div>
+<div class="col-lg-10"><div id="pageContent"></div></div>
+</div>
+</div>
+</div>
+
+<!-- ================================================================ -->
+<!-- MODALS -->
+<!-- ================================================================ -->
+
+<div class="modal fade" id="modalKelas" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="modalKelasTitle">Tambah Kelas</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+<form id="formKelas">
+<input type="hidden" id="kelasEditId">
+<div class="mb-3">
+<label class="form-label">Level</label>
+<select id="kelasLevel" class="form-select">
+<option value="X">X</option>
+<option value="XI">XI</option>
+<option value="XII">XII</option>
+</select>
+</div>
+<div class="mb-3">
+<label class="form-label">Nama Kelas</label>
+<input type="text" id="kelasNama" class="form-control" placeholder="Contoh: X-1">
+</div>
+</form>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+<button class="btn btn-primary" onclick="simpanKelas()">Simpan</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="modal fade" id="modalMurid" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="modalMuridTitle">Tambah Murid</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+<form id="formMurid">
+<input type="hidden" id="muridEditId">
+<div class="mb-3">
+<label class="form-label">Nama Murid</label>
+<input type="text" id="muridNama" class="form-control" placeholder="Masukkan Nama Murid">
+</div>
+<div class="mb-3">
+<label class="form-label">Kelas</label>
+<select id="muridKelas" class="form-select"></select>
+</div>
+</form>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+<button class="btn btn-primary" onclick="simpanMurid()">Simpan</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="modal fade" id="modalPengguna" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="modalPenggunaTitle">Tambah Pengguna</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+<form id="formPengguna">
+<input type="hidden" id="penggunaEditId">
+<div class="mb-3">
+<label class="form-label">Username</label>
+<input type="text" id="penggunaUsername" class="form-control" placeholder="Masukkan username">
+</div>
+<div class="mb-3">
+<label class="form-label">Password</label>
+<input type="text" id="penggunaPassword" class="form-control" placeholder="Masukkan password (kosongkan jika tidak diubah)">
+</div>
+<div class="mb-3">
+<label class="form-label">Role</label>
+<select id="penggunaRole" class="form-select">
+<option value="admin">Admin</option>
+<option value="guru">Guru</option>
+<option value="murid">Murid</option>
+</select>
+</div>
+<div class="mb-3" id="penggunaKelasGroup" style="display:none;">
+<label class="form-label">Kelas (untuk Murid)</label>
+<select id="penggunaKelas" class="form-select">
+<option value="">-- Pilih Kelas --</option>
+</select>
+</div>
+</form>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+<button class="btn btn-primary" onclick="simpanPengguna()">Simpan</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="modal fade" id="modalEditHeader" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title">Edit Header</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+<form id="formEditHeader">
+<div class="mb-3">
+<label class="form-label">Nama Sekolah</label>
+<input type="text" id="editHeaderNama" class="form-control">
+</div>
+<div class="mb-3">
+<label class="form-label">Tahun Pelajaran</label>
+<input type="text" id="editHeaderTahun" class="form-control" placeholder="Contoh: 2025/2026">
+</div>
+<div class="mb-3">
+<label class="form-label">Logo URL</label>
+<input type="text" id="editHeaderLogo" class="form-control" placeholder="Masukkan URL gambar logo">
+</div>
+<div class="mb-3">
+<label class="form-label">Preview Logo</label>
+<div id="editHeaderPreview"><span class="text-muted">Belum ada logo</span></div>
+</div>
+</form>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+<button class="btn btn-primary" onclick="simpanEditHeader()">Simpan</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="modal fade" id="modalImportMurid" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title">Import Murid dari Excel</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+<div class="alert alert-info">
+<strong>Format:</strong> Kolom A = Nama, Kolom B = Kelas<br>
+<small>Contoh: Andi | X-1</small>
+</div>
+<div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+<i class="bi bi-cloud-upload" style="font-size:2rem;color:#0d6efd;"></i>
+<p class="mt-2 mb-0">Klik untuk upload file Excel</p>
+<input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="handleImportFile(event)">
+</div>
+<div id="importPreview" class="mt-3" style="display:none;">
+<h6>Preview Data:</h6>
+<div class="table-responsive">
+<table class="table table-sm table-bordered">
+<thead><tr><th>Nama</th><th>Kelas</th><th>Status</th></tr></thead>
+<tbody id="importPreviewBody"></tbody>
+</table>
+</div>
+<button class="btn btn-primary" onclick="confirmImport()">Konfirmasi Import</button>
+<button class="btn btn-secondary" onclick="cancelImport()">Batal</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCRIPT JAVASCRIPT -->
+<!-- ================================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ================================================================
+// DATA STORE
+// ================================================================
+const DB = {
+get: function(key, defaultVal) {
+try {
+var data = localStorage.getItem('absensi_' + key);
+return data ? JSON.parse(data) : defaultVal;
+} catch(e) { return defaultVal; }
+},
+set: function(key, val) {
+try {
+localStorage.setItem('absensi_' + key, JSON.stringify(val));
+} catch(e) {}
+},
+getPengaturan: function() {
+return this.get('pengaturan', {
+nama_sekolah: 'SMAN 1 Kota Depok',
+tahun_pelajaran: '2025/2026',
+logo: '',
+headline: 'Rekapitulasi Absensi SMAN 1 Kota Depok'
+});
+},
+setPengaturan: function(data) { this.set('pengaturan', data); },
+getLevels: function() { return this.get('levels', ['X', 'XI', 'XII']); },
+setLevels: function(data) { this.set('levels', data); },
+getKelas: function() {
+return this.get('kelas', [
+{id: 'X-1', level: 'X', nama: 'X-1', urutan: 1},
+{id: 'X-2', level: 'X', nama: 'X-2', urutan: 2},
+{id: 'X-3', level: 'X', nama: 'X-3', urutan: 3},
+{id: 'X-4', level: 'X', nama: 'X-4', urutan: 4},
+{id: 'X-5', level: 'X', nama: 'X-5', urutan: 5},
+{id: 'X-6', level: 'X', nama: 'X-6', urutan: 6},
+{id: 'X-7', level: 'X', nama: 'X-7', urutan: 7},
+{id: 'X-8', level: 'X', nama: 'X-8', urutan: 8},
+{id: 'X-9', level: 'X', nama: 'X-9', urutan: 9},
+{id: 'X-10', level: 'X', nama: 'X-10', urutan: 10},
+{id: 'XI-1', level: 'XI', nama: 'XI-1', urutan: 1},
+{id: 'XI-2', level: 'XI', nama: 'XI-2', urutan: 2},
+{id: 'XI-3', level: 'XI', nama: 'XI-3', urutan: 3},
+{id: 'XI-4', level: 'XI', nama: 'XI-4', urutan: 4},
+{id: 'XI-5', level: 'XI', nama: 'XI-5', urutan: 5},
+{id: 'XI-6', level: 'XI', nama: 'XI-6', urutan: 6},
+{id: 'XI-7', level: 'XI', nama: 'XI-7', urutan: 7},
+{id: 'XI-8', level: 'XI', nama: 'XI-8', urutan: 8},
+{id: 'XI-9', level: 'XI', nama: 'XI-9', urutan: 9},
+{id: 'XI-10', level: 'XI', nama: 'XI-10', urutan: 10},
+{id: 'XII-1', level: 'XII', nama: 'XII-1', urutan: 1},
+{id: 'XII-2', level: 'XII', nama: 'XII-2', urutan: 2},
+{id: 'XII-3', level: 'XII', nama: 'XII-3', urutan: 3},
+{id: 'XII-4', level: 'XII', nama: 'XII-4', urutan: 4},
+{id: 'XII-5', level: 'XII', nama: 'XII-5', urutan: 5},
+{id: 'XII-6', level: 'XII', nama: 'XII-6', urutan: 6},
+{id: 'XII-7', level: 'XII', nama: 'XII-7', urutan: 7},
+{id: 'XII-8', level: 'XII', nama: 'XII-8', urutan: 8},
+{id: 'XII-9', level: 'XII', nama: 'XII-9', urutan: 9},
+{id: 'XII-10', level: 'XII', nama: 'XII-10', urutan: 10}
+]);
+},
+setKelas: function(data) { this.set('kelas', data); },
+getMurid: function() { return this.get('murid', []); },
+setMurid: function(data) { this.set('murid', data); },
+getAbsensi: function() { return this.get('absensi', []); },
+setAbsensi: function(data) { this.set('absensi', data); },
+getUsers: function() {
+return this.get('users', [
+{ id: 1, username: 'admin', password: 'admin123', role: 'admin', kelasId: null }
+]);
+},
+setUsers: function(data) { this.set('users', data); },
+getLogs: function() { return this.get('logs', []); },
+setLogs: function(data) { this.set('logs', data); }
+};
+
+// ================================================================
+// GLOBAL
+// ================================================================
+var currentUser = null;
+var chartInstances = {};
+var importData = [];
+
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+function formatDate(dateStr) {
+if (!dateStr) return '-';
+var d = new Date(dateStr + 'T00:00:00');
+return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function getToday() { return new Date().toISOString().split('T')[0]; }
+
+function getTodayFormatted() {
+var d = new Date();
+return d.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+}
+
+function getKelasById(id) {
+var kelas = DB.getKelas();
+for (var i = 0; i < kelas.length; i++) {
+if (kelas[i].id === id) return kelas[i];
+}
+return null;
+}
+
+function getMuridByKelas(kelasId) {
+var murid = DB.getMurid();
+var result = [];
+for (var i = 0; i < murid.length; i++) {
+if (murid[i].kelasId === kelasId) result.push(murid[i]);
+}
+return result;
+}
+
+function getAbsensiByDateAndKelas(tanggal, kelasId) {
+var absensi = DB.getAbsensi();
+var result = [];
+for (var i = 0; i < absensi.length; i++) {
+if (absensi[i].tanggal === tanggal && absensi[i].kelasId === kelasId) {
+result.push(absensi[i]);
+}
+}
+return result;
+}
+
+function getStatusCounts(absensiList, muridList) {
+var counts = { 'Hadir': 0, 'Izin': 0, 'Sakit': 0, 'Alpha': 0, 'Terlambat': 0, 'Belum Absen': 0 };
+var absenMap = {};
+for (var i = 0; i < absensiList.length; i++) {
+absenMap[absensiList[i].muridId] = absensiList[i];
+}
+for (var i = 0; i < muridList.length; i++) {
+var absen = absenMap[muridList[i].id];
+if (absen) {
+counts[absen.status] = (counts[absen.status] || 0) + 1;
+} else {
+counts['Belum Absen'] = (counts['Belum Absen'] || 0) + 1;
+}
+}
+return counts;
+}
+
+function getStatusBadge(status) {
+var map = { 'Hadir': 'badge-hadir', 'Izin': 'badge-izin', 'Sakit': 'badge-sakit', 'Alpha': 'badge-alpha', 'Terlambat': 'badge-terlambat', 'Belum Absen': 'badge-belum' };
+return map[status] || 'badge-belum';
+}
+
+function getStatusIcon(status) {
+var map = { 'Hadir': '✅', 'Izin': '📝', 'Sakit': '🤒', 'Alpha': '❌', 'Terlambat': '⏰', 'Belum Absen': '⬜' };
+return map[status] || '❓';
+}
+
+function getRoleBadge(role) {
+var map = { 'admin': 'badge-role-admin', 'guru': 'badge-role-guru', 'murid': 'badge-role-murid' };
+return map[role] || 'badge-role-murid';
+}
+
+function getRoleIcon(role) {
+var map = { 'admin': '🛡️', 'guru': '👨‍🏫', 'murid': '👨‍🎓' };
+return map[role] || '👤';
+}
+
+function showToast(message, type) {
+type = type || 'success';
+var toast = document.getElementById('toastNotif');
+var msg = document.getElementById('toastMessage');
+toast.className = 'toast align-items-center text-white border-0';
+if (type === 'success') toast.classList.add('bg-success');
+else if (type === 'danger') toast.classList.add('bg-danger');
+else if (type === 'warning') toast.classList.add('bg-warning');
+else toast.classList.add('bg-primary');
+msg.textContent = message;
+var bsToast = new bootstrap.Toast(toast);
+bsToast.show();
+}
+
+function isAdmin() { return currentUser && currentUser.role === 'admin'; }
+function isGuru() { return currentUser && currentUser.role === 'guru'; }
+function isMurid() { return currentUser && currentUser.role === 'murid'; }
+
+function hasAccess(feature) {
+if (isAdmin()) return true;
+if (['absensi', 'laporan_kelas', 'laporan_level'].indexOf(feature) !== -1) {
+return isGuru() || isMurid();
+}
+if (['kelas', 'murid', 'pengguna', 'pengaturan'].indexOf(feature) !== -1) {
+return isAdmin();
+}
+return true;
+}
+
+// ================================================================
+// LOGIN
+// ================================================================
+function updateLoginInfo() {
+var p = DB.getPengaturan();
+var nama = p.nama_sekolah || 'SMAN 1 Kota Depok';
+document.getElementById('loginNamaSekolah').textContent = nama;
+document.getElementById('loginSubtitle').textContent = 'Sistem ' + (p.headline || 'Rekapitulasi Absensi');
+document.getElementById('loginFooterNama').textContent = nama;
+
+var logoIcon = document.getElementById('loginLogoIcon');
+if (p.logo) {
+logoIcon.innerHTML = '<img src="' + p.logo + '" alt="Logo" style="width:60px;height:60px;border-radius:50%;object-fit:cover;">';
+} else {
+logoIcon.innerHTML = '<i class="bi bi-mortarboard-fill"></i>';
+}
+}
+
+function handleLogin(e) {
+if (e) e.preventDefault();
+
+var username = document.getElementById('loginUsername').value.trim();
+var password = document.getElementById('loginPassword').value.trim();
+
+if (!username || !password) {
+showToast('Username dan password harus diisi!', 'warning');
+return;
+}
+
+var users = DB.getUsers();
+var user = null;
+for (var i = 0; i < users.length; i++) {
+if (users[i].username === username && users[i].password === password) {
+user = users[i];
+break;
+}
+}
+
+if (user) {
+currentUser = user;
+localStorage.setItem('absensi_session', JSON.stringify({ userId: user.id }));
+
+document.getElementById('loginPage').style.display = 'none';
+document.getElementById('loginPage').classList.remove('active');
+document.getElementById('mainApp').style.display = 'block';
+document.getElementById('mainApp').classList.add('active');
+
+updateNavInfo();
+updateMenuAccess();
+
+var logs = DB.getLogs();
+logs.unshift({ waktu: new Date().toISOString(), user: username, aktivitas: 'Login' });
+DB.setLogs(logs);
+
+showToast('Selamat datang, ' + username + '!');
+navigateTo('dashboard');
+} else {
+showToast('Username atau password salah!', 'danger');
+}
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+var loginForm = document.getElementById('loginForm');
+if (loginForm) {
+loginForm.addEventListener('submit', handleLogin);
+}
+updateLoginInfo();
+
+var savedSession = localStorage.getItem('absensi_session');
+if (savedSession) {
+try {
+var session = JSON.parse(savedSession);
+var users = DB.getUsers();
+var user = null;
+for (var i = 0; i < users.length; i++) {
+if (users[i].id === session.userId) {
+user = users[i];
+break;
+}
+}
+if (user) {
+currentUser = user;
+document.getElementById('loginPage').style.display = 'none';
+document.getElementById('loginPage').classList.remove('active');
+document.getElementById('mainApp').style.display = 'block';
+document.getElementById('mainApp').classList.add('active');
+updateNavInfo();
+updateMenuAccess();
+navigateTo('dashboard');
+} else {
+localStorage.removeItem('absensi_session');
+}
+} catch(e) {
+localStorage.removeItem('absensi_session');
+}
+}
+});
+
+function logout() {
+if (currentUser) {
+var logs = DB.getLogs();
+logs.unshift({ waktu: new Date().toISOString(), user: currentUser.username, aktivitas: 'Logout' });
+DB.setLogs(logs);
+}
+localStorage.removeItem('absensi_session');
+currentUser = null;
+document.getElementById('mainApp').style.display = 'none';
+document.getElementById('mainApp').classList.remove('active');
+document.getElementById('loginPage').style.display = 'block';
+document.getElementById('loginPage').classList.add('active');
+updateLoginInfo();
+showToast('Anda telah logout');
+}
+
+function updateNavInfo() {
+var p = DB.getPengaturan();
+document.getElementById('navNamaSekolah').textContent = p.nama_sekolah;
+document.getElementById('navTahunPelajaran').textContent = p.tahun_pelajaran;
+document.getElementById('navUserRole').textContent = '👤 ' + (currentUser ? currentUser.role.toUpperCase() : '');
+var logo = document.getElementById('navLogo');
+if (p.logo) {
+logo.src = p.logo;
+logo.style.display = 'inline-block';
+} else {
+logo.style.display = 'none';
+}
+}
+
+function updateMenuAccess() {
+var adminOnly = ['kelas', 'murid', 'pengguna', 'pengaturan'];
+var sidebarItems = document.querySelectorAll('.sidebar-menu .menu-item');
+for (var i = 0; i < sidebarItems.length; i++) {
+var el = sidebarItems[i];
+var page = el.dataset.page;
+if (adminOnly.indexOf(page) !== -1) {
+el.style.display = isAdmin() ? 'flex' : 'none';
+} else {
+el.style.display = 'flex';
+}
+}
+var navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+for (var i = 0; i < navLinks.length; i++) {
+var el = navLinks[i];
+var page = el.dataset.page;
+if (adminOnly.indexOf(page) !== -1) {
+el.parentElement.style.display = isAdmin() ? 'block' : 'none';
+} else {
+el.parentElement.style.display = 'block';
+}
+}
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function navigateTo(page) {
+if (!hasAccess(page) && page !== 'dashboard') {
+showToast('Anda tidak memiliki akses ke halaman ini!', 'danger');
+return;
+}
+
+var sidebarItems = document.querySelectorAll('.sidebar-menu .menu-item');
+for (var i = 0; i < sidebarItems.length; i++) {
+var el = sidebarItems[i];
+if (el.dataset.page === page) {
+el.classList.add('active');
+} else {
+el.classList.remove('active');
+}
+}
+
+var container = document.getElementById('pageContent');
+switch(page) {
+case 'dashboard': renderDashboard(container); break;
+case 'kelas': renderKelas(container); break;
+case 'murid': renderMurid(container); break;
+case 'absensi': renderAbsensi(container); break;
+case 'laporan_kelas': renderLaporanKelas(container); break;
+case 'laporan_level': renderLaporanLevel(container); break;
+case 'pengguna': renderPengguna(container); break;
+case 'pengaturan': renderPengaturan(container); break;
+default: container.innerHTML = '<div class="alert alert-warning">Halaman tidak ditemukan</div>';
+}
+}
+
+document.addEventListener('click', function(e) {
+var target = e.target.closest('.sidebar-menu .menu-item, .navbar-nav .nav-link');
+if (target) {
+var page = target.dataset.page;
+if (page) {
+e.preventDefault();
+navigateTo(page);
+}
+}
+});
+
+// ================================================================
+// RENDER: DASHBOARD
+// ================================================================
+function renderDashboard(container) {
+var p = DB.getPengaturan();
+var murid = DB.getMurid();
+var kelas = DB.getKelas();
+var absensi = DB.getAbsensi();
+var today = getToday();
+var absensiToday = [];
+for (var i = 0; i < absensi.length; i++) {
+if (absensi[i].tanggal === today) absensiToday.push(absensi[i]);
+}
+
+var totalMurid = murid.length;
+var totalKelas = kelas.length;
+var hadirToday = 0;
+for (var i = 0; i < absensiToday.length; i++) {
+if (absensiToday[i].status === 'Hadir') hadirToday++;
+}
+
+var statusToday = {};
+for (var i = 0; i < absensiToday.length; i++) {
+statusToday[absensiToday[i].status] = (statusToday[absensiToday[i].status] || 0) + 1;
+}
+
+var bulanIni = today.substring(0, 7);
+var levels = DB.getLevels();
+var levelStats = {};
+for (var l = 0; l < levels.length; l++) {
+var lv = levels[l];
+var kelasLevel = [];
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].level === lv) kelasLevel.push(kelas[k]);
+}
+var muridLevel = [];
+for (var m = 0; m < murid.length; m++) {
+for (var kl = 0; kl < kelasLevel.length; kl++) {
+if (murid[m].kelasId === kelasLevel[kl].id) {
+muridLevel.push(murid[m]);
+break;
+}
+}
+}
+var absenLevel = [];
+for (var a = 0; a < absensi.length; a++) {
+if (absensi[a].tanggal.startsWith(bulanIni)) {
+for (var kl = 0; kl < kelasLevel.length; kl++) {
+if (absensi[a].kelasId === kelasLevel[kl].id) {
+absenLevel.push(absensi[a]);
+break;
+}
+}
+}
+}
+var hadir = 0;
+for (var a = 0; a < absenLevel.length; a++) {
+if (absenLevel[a].status === 'Hadir') hadir++;
+}
+var total = muridLevel.length || 1;
+levelStats[lv] = {
+total: muridLevel.length,
+hadir: hadir,
+persen: Math.round((hadir / (total * 5)) * 100)
+};
+}
+
+var logoHtml = p.logo ? '<img src="' + p.logo + '" alt="Logo Sekolah">' : '<div class="logo-placeholder">🏫</div>';
+
+container.innerHTML =
+'<div class="dashboard-header">' +
+'<div class="header-top">' +
+'<div class="logo-area">' + logoHtml +
+'<div class="info-area">' +
+'<h1>' + (p.headline || 'Rekapitulasi Absensi ' + p.nama_sekolah) + '</h1>' +
+'<p><i class="bi bi-geo-alt"></i> ' + p.nama_sekolah + '</p>' +
+'</div>' +
+'</div>' +
+'<div class="header-right">' +
+'<div class="tahun-info"><i class="bi bi-calendar"></i> Tahun: ' + p.tahun_pelajaran + '</div>' +
+'<div class="tanggal-info"><i class="bi bi-clock"></i> ' + getTodayFormatted() + '</div>' +
+'</div>' +
+'</div>' +
+'<div class="header-actions">' +
+(isAdmin() ? '<button class="btn btn-outline-light btn-sm" onclick="bukaEditHeader()"><i class="bi bi-pencil"></i> Edit Header</button>' : '') +
+(isAdmin() ? '<button class="btn btn-outline-light btn-sm" onclick="navigateTo(\'kelas\')"><i class="bi bi-building"></i> Kelola Kelas</button>' : '') +
+(isAdmin() ? '<button class="btn btn-outline-light btn-sm" onclick="navigateTo(\'murid\')"><i class="bi bi-people"></i> Kelola Murid</button>' : '') +
+'<button class="btn btn-outline-light btn-sm" onclick="navigateTo(\'absensi\')"><i class="bi bi-clipboard-check"></i> Absensi</button>' +
+(isAdmin() ? '<button class="btn btn-outline-light btn-sm" onclick="navigateTo(\'pengguna\')"><i class="bi bi-person-badge"></i> Pengguna</button>' : '') +
+'</div>' +
+'</div>' +
+'<div class="level-tab" id="levelTabs">' +
+levels.map(function(lv) { return '<button class="btn-level active" data-level="' + lv + '" onclick="filterDashboardLevel(\'' + lv + '\')">Level ' + lv + '</button>'; }).join('') +
+'<button class="btn-level" data-level="all" onclick="filterDashboardLevel(\'all\')" style="border-color:#0d6efd;color:#0d6efd;">Semua Level</button>' +
+'</div>' +
+'<div id="dashboardLevelStats" class="row">' +
+levels.map(function(lv) {
+var stat = levelStats[lv] || { total: 0, hadir: 0, persen: 0 };
+return '<div class="col-md-4 level-stat" data-level="' + lv + '">' +
+'<div class="stat-card bg-primary-gradient">' +
+'<div class="icon"><i class="bi bi-people-fill"></i></div>' +
+'<div class="number">' + stat.total + '</div>' +
+'<div class="label">Level ' + lv + ' - Total Murid</div>' +
+'<div class="mt-2 small">Hadir Bulan Ini: ' + stat.hadir + ' (' + stat.persen + '%)</div>' +
+'</div>' +
+'</div>';
+}).join('') +
+'</div>' +
+'<div class="row mt-3">' +
+'<div class="col-md-6"><div class="card"><div class="card-header">Distribusi Kehadiran Hari Ini</div><div class="card-body"><div class="chart-container"><canvas id="chartStatusToday"></canvas></div></div></div></div>' +
+'<div class="col-md-6"><div class="card"><div class="card-header">Perbandingan per Level (Bulan Ini)</div><div class="card-body"><div class="chart-container"><canvas id="chartLevel"></canvas></div></div></div></div>' +
+'</div>' +
+'<div class="row mt-3">' +
+'<div class="col-md-12"><div class="card"><div class="card-header">Tren Kehadiran 7 Hari Terakhir</div><div class="card-body"><div class="chart-container"><canvas id="chartTren"></canvas></div></div></div></div>' +
+'</div>';
+
+setTimeout(function() {
+var labels = Object.keys(statusToday);
+var values = Object.values(statusToday);
+var colors = ['#198754', '#ffc107', '#0dcaf0', '#dc3545', '#6c757d'];
+var ctx1 = document.getElementById('chartStatusToday');
+if (ctx1) {
+if (chartInstances.statusToday) chartInstances.statusToday.destroy();
+chartInstances.statusToday = new Chart(ctx1, {
+type: 'doughnut',
+data: { labels: labels.length ? labels : ['Belum Ada Data'], datasets: [{ data: labels.length ? values : [1], backgroundColor: colors, borderWidth: 2 }] },
+options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+});
+}
+var lvLabels = Object.keys(levelStats);
+var lvTotal = lvLabels.map(function(l) { return levelStats[l].total; });
+var lvHadir = lvLabels.map(function(l) { return levelStats[l].hadir; });
+var ctx2 = document.getElementById('chartLevel');
+if (ctx2) {
+if (chartInstances.level) chartInstances.level.destroy();
+chartInstances.level = new Chart(ctx2, {
+type: 'bar',
+data: { labels: lvLabels, datasets: [{ label: 'Total Murid', data: lvTotal, backgroundColor: '#0d6efd' }, { label: 'Hadir', data: lvHadir, backgroundColor: '#198754' }] },
+options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+});
+}
+var dates = [];
+for (var i = 6; i >= 0; i--) {
+var d = new Date();
+d.setDate(d.getDate() - i);
+dates.push(d.toISOString().split('T')[0]);
+}
+var trenData = dates.map(function(d) {
+var count = 0;
+for (var a = 0; a < absensi.length; a++) {
+if (absensi[a].tanggal === d && absensi[a].status === 'Hadir') count++;
+}
+return count;
+});
+var ctx3 = document.getElementById('chartTren');
+if (ctx3) {
+if (chartInstances.tren) chartInstances.tren.destroy();
+chartInstances.tren = new Chart(ctx3, {
+type: 'line',
+data: { labels: dates.map(function(d) { return formatDate(d); }), datasets: [{ label: 'Jumlah Hadir', data: trenData, borderColor: '#0d6efd', fill: true, tension: 0.3 }] },
+options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+}
+}, 200);
+}
+
+function filterDashboardLevel(level) {
+var buttons = document.querySelectorAll('#levelTabs .btn-level');
+for (var i = 0; i < buttons.length; i++) {
+buttons[i].classList.toggle('active', buttons[i].dataset.level === level);
+}
+var stats = document.querySelectorAll('.level-stat');
+for (var i = 0; i < stats.length; i++) {
+stats[i].style.display = (level === 'all' || stats[i].dataset.level === level) ? 'block' : 'none';
+}
+}
+
+// ================================================================
+// EDIT HEADER
+// ================================================================
+function bukaEditHeader() {
+if (!isAdmin()) { showToast('Hanya Admin!', 'danger'); return; }
+var p = DB.getPengaturan();
+document.getElementById('editHeaderNama').value = p.nama_sekolah || '';
+document.getElementById('editHeaderTahun').value = p.tahun_pelajaran || '';
+document.getElementById('editHeaderLogo').value = p.logo || '';
+var preview = document.getElementById('editHeaderPreview');
+preview.innerHTML = p.logo ? '<img src="' + p.logo + '" alt="Logo" style="height:80px;border-radius:8px;border:1px solid #ddd;padding:5px;">' : '<span class="text-muted">Belum ada logo</span>';
+document.getElementById('editHeaderLogo').oninput = function() {
+var val = this.value;
+document.getElementById('editHeaderPreview').innerHTML = val ?
+'<img src="' + val + '" alt="Logo" style="height:80px;border-radius:8px;border:1px solid #ddd;padding:5px;" onerror="this.style.display=\'none\'">' :
+'<span class="text-muted">Belum ada logo</span>';
+};
+new bootstrap.Modal(document.getElementById('modalEditHeader')).show();
+}
+
+function simpanEditHeader() {
+var p = DB.getPengaturan();
+p.nama_sekolah = document.getElementById('editHeaderNama').value.trim() || p.nama_sekolah;
+p.tahun_pelajaran = document.getElementById('editHeaderTahun').value.trim() || p.tahun_pelajaran;
+p.logo = document.getElementById('editHeaderLogo').value.trim() || '';
+p.headline = 'Rekapitulasi Absensi ' + p.nama_sekolah;
+DB.setPengaturan(p);
+updateNavInfo();
+updateLoginInfo();
+var logs = DB.getLogs();
+logs.unshift({ waktu: new Date().toISOString(), user: currentUser?.username || 'admin', aktivitas: 'Update header' });
+DB.setLogs(logs);
+bootstrap.Modal.getInstance(document.getElementById('modalEditHeader')).hide();
+showToast('Header berhasil diupdate!');
+navigateTo('dashboard');
+}
+
+// ================================================================
+// RENDER: KELAS
+// ================================================================
+function renderKelas(container) {
+if (!isAdmin()) { container.innerHTML = '<div class="alert alert-danger">Akses ditolak!</div>'; return; }
+var levels = DB.getLevels();
+var kelas = DB.getKelas();
+var murid = DB.getMurid();
+var html = '<div class="card"><div class="card-header d-flex justify-content-between"><span><i class="bi bi-building"></i> Manajemen Kelas</span><button class="btn btn-light btn-sm" onclick="tambahKelas()"><i class="bi bi-plus-circle"></i> Tambah</button></div><div class="card-body">';
+for (var l = 0; l < levels.length; l++) {
+var level = levels[l];
+var kelasLevel = [];
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].level === level) kelasLevel.push(kelas[k]);
+}
+html += '<div class="card mb-3"><div class="card-header bg-light"><strong>Level ' + level + '</strong><span class="badge bg-secondary ms-2">' + kelasLevel.length + ' Kelas</span></div><div class="card-body"><div class="kelas-grid">';
+for (var k = 0; k < kelasLevel.length; k++) {
+var kls = kelasLevel[k];
+var jml = 0;
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].kelasId === kls.id) jml++;
+}
+html += '<div class="kelas-card"><div class="nama-kelas">' + kls.nama + '</div><div class="jml-siswa">' + jml + ' Murid</div><div class="mt-2"><button class="btn btn-sm btn-outline-warning" onclick="editKelas(\'' + kls.id + '\')"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger" onclick="hapusKelas(\'' + kls.id + '\')"><i class="bi bi-trash"></i></button></div></div>';
+}
+html += '</div></div></div>';
+}
+html += '</div></div>';
+container.innerHTML = html;
+}
+
+function tambahKelas() {
+document.getElementById('kelasEditId').value = '';
+document.getElementById('kelasNama').value = '';
+document.getElementById('modalKelasTitle').textContent = 'Tambah Kelas';
+new bootstrap.Modal(document.getElementById('modalKelas')).show();
+}
+
+function editKelas(id) {
+var kelas = getKelasById(id);
+if (!kelas) return;
+document.getElementById('kelasEditId').value = id;
+document.getElementById('kelasLevel').value = kelas.level;
+document.getElementById('kelasNama').value = kelas.nama;
+document.getElementById('modalKelasTitle').textContent = 'Edit Kelas';
+new bootstrap.Modal(document.getElementById('modalKelas')).show();
+}
+
+function hapusKelas(id) {
+if (!confirm('Yakin ingin menghapus kelas ini?')) return;
+var kelas = DB.getKelas();
+var murid = DB.getMurid();
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].kelasId === id) {
+showToast('Kelas masih ada murid!', 'danger');
+return;
+}
+}
+var newKelas = [];
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].id !== id) newKelas.push(kelas[k]);
+}
+DB.setKelas(newKelas);
+showToast('Kelas dihapus');
+navigateTo('kelas');
+}
+
+function simpanKelas() {
+var id = document.getElementById('kelasEditId').value;
+var level = document.getElementById('kelasLevel').value;
+var nama = document.getElementById('kelasNama').value.trim();
+if (!nama) { showToast('Nama kelas harus diisi!', 'warning'); return; }
+var kelas = DB.getKelas();
+if (id) {
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].id === id) {
+kelas[k].level = level;
+kelas[k].nama = nama;
+break;
+}
+}
+showToast('Kelas diupdate');
+} else {
+var existing = [];
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].level === level) existing.push(kelas[k]);
+}
+kelas.push({ id: generateId(), level: level, nama: nama, urutan: existing.length + 1 });
+showToast('Kelas ditambahkan');
+}
+DB.setKelas(kelas);
+bootstrap.Modal.getInstance(document.getElementById('modalKelas')).hide();
+navigateTo('kelas');
+}
+
+// ================================================================
+// RENDER: MURID
+// ================================================================
+function renderMurid(container) {
+if (!isAdmin()) { container.innerHTML = '<div class="alert alert-danger">Akses ditolak!</div>'; return; }
+var murid = DB.getMurid();
+var kelas = DB.getKelas();
+var levels = DB.getLevels();
+var kelasOptions = '<option value="">Semua Kelas</option>';
+for (var l = 0; l < levels.length; l++) {
+var kls = [];
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].level === levels[l]) kls.push(kelas[k]);
+}
+for (var k = 0; k < kls.length; k++) {
+kelasOptions += '<option value="' + kls[k].id + '">' + kls[k].nama + '</option>';
+}
+}
+var html =
+'<div class="card">' +
+'<div class="card-header d-flex justify-content-between flex-wrap gap-2">' +
+'<span><i class="bi bi-people"></i> Manajemen Murid</span>' +
+'<div>' +
+'<button class="btn btn-light btn-sm" onclick="tambahMurid()"><i class="bi bi-plus-circle"></i> Tambah</button>' +
+'<button class="btn btn-success btn-sm" onclick="exportMuridExcel()"><i class="bi bi-file-excel"></i> Export</button>' +
+'<button class="btn btn-info btn-sm" onclick="importMuridExcel()"><i class="bi bi-upload"></i> Import</button>' +
+'</div>' +
+'</div>' +
+'<div class="card-body">' +
+'<div class="row mb-3">' +
+'<div class="col-md-4"><input type="text" id="filterMurid" class="form-control" placeholder="Cari Nama..." oninput="filterMurid()"></div>' +
+'<div class="col-md-3"><select id="filterMuridKelas" class="form-select" onchange="filterMurid()">' + kelasOptions + '</select></div>' +
+'</div>' +
+'<div class="table-responsive">' +
+'<table class="table table-bordered table-striped">' +
+'<thead><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Aksi</th></tr></thead>' +
+'<tbody id="tbodyMurid"></tbody>' +
+'</table>' +
+'</div>' +
+'<div class="text-muted small">Total: <span id="totalMurid">0</span> murid</div>' +
+'</div>' +
+'</div>';
+container.innerHTML = html;
+renderMuridTable();
+}
+
+function renderMuridTable() {
+var murid = DB.getMurid();
+var kelas = DB.getKelas();
+var filterText = (document.getElementById('filterMurid')?.value || '').toLowerCase();
+var filterKelas = document.getElementById('filterMuridKelas')?.value || '';
+var filtered = [];
+for (var m = 0; m < murid.length; m++) {
+var s = murid[m];
+var matchName = s.nama.toLowerCase().includes(filterText);
+var matchKelas = !filterKelas || s.kelasId === filterKelas;
+if (matchName && matchKelas) filtered.push(s);
+}
+var tbody = document.getElementById('tbodyMurid');
+if (!tbody) return;
+if (filtered.length === 0) {
+tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Tidak ada data</td></tr>';
+document.getElementById('totalMurid').textContent = '0';
+return;
+}
+var html = '';
+for (var m = 0; m < filtered.length; m++) {
+var s = filtered[m];
+var k = null;
+for (var kk = 0; kk < kelas.length; kk++) {
+if (kelas[kk].id === s.kelasId) { k = kelas[kk]; break; }
+}
+html += '<tr><td>' + (m+1) + '</td><td>' + s.nama + '</td><td>' + (k ? k.nama : '-') + '</td><td><button class="btn btn-sm btn-outline-warning" onclick="editMurid(\'' + s.id + '\')"><i class="bi bi-pencil"></i></button><button class="btn btn-sm btn-outline-danger" onclick="hapusMurid(\'' + s.id + '\')"><i class="bi bi-trash"></i></button></td></tr>';
+}
+tbody.innerHTML = html;
+document.getElementById('totalMurid').textContent = filtered.length;
+}
+
+function filterMurid() { renderMuridTable(); }
+
+function tambahMurid() {
+document.getElementById('muridEditId').value = '';
+document.getElementById('muridNama').value = '';
+document.getElementById('modalMuridTitle').textContent = 'Tambah Murid';
+populateMuridKelas();
+new bootstrap.Modal(document.getElementById('modalMurid')).show();
+}
+
+function editMurid(id) {
+var murid = DB.getMurid();
+var s = null;
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].id === id) { s = murid[m]; break; }
+}
+if (!s) return;
+document.getElementById('muridEditId').value = id;
+document.getElementById('muridNama').value = s.nama;
+document.getElementById('modalMuridTitle').textContent = 'Edit Murid';
+populateMuridKelas(s.kelasId);
+new bootstrap.Modal(document.getElementById('modalMurid')).show();
+}
+
+function hapusMurid(id) {
+if (!confirm('Yakin ingin menghapus murid ini?')) return;
+var murid = DB.getMurid();
+var newMurid = [];
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].id !== id) newMurid.push(murid[m]);
+}
+DB.setMurid(newMurid);
+showToast('Murid dihapus');
+renderMuridTable();
+}
+
+function populateMuridKelas(selectedId) {
+var select = document.getElementById('muridKelas');
+var kelas = DB.getKelas();
+var levels = DB.getLevels();
+var html = '';
+for (var l = 0; l < levels.length; l++) {
+var kls = [];
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].level === levels[l]) kls.push(kelas[k]);
+}
+for (var k = 0; k < kls.length; k++) {
+html += '<option value="' + kls[k].id + '" ' + (kls[k].id === selectedId ? 'selected' : '') + '>' + kls[k].nama + '</option>';
+}
+}
+select.innerHTML = html;
+}
+
+function simpanMurid() {
+var id = document.getElementById('muridEditId').value;
+var nama = document.getElementById('muridNama').value.trim();
+var kelasId = document.getElementById('muridKelas').value;
+if (!nama) { showToast('Nama harus diisi!', 'warning'); return; }
+if (!kelasId) { showToast('Pilih kelas!', 'warning'); return; }
+var murid = DB.getMurid();
+if (id) {
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].id === id) {
+murid[m].nama = nama;
+murid[m].kelasId = kelasId;
+break;
+}
+}
+showToast('Murid diupdate');
+} else {
+murid.push({ id: generateId(), nama: nama, kelasId: kelasId });
+showToast('Murid ditambahkan');
+}
+DB.setMurid(murid);
+bootstrap.Modal.getInstance(document.getElementById('modalMurid')).hide();
+renderMuridTable();
+}
+
+function exportMuridExcel() {
+var murid = DB.getMurid();
+var kelas = DB.getKelas();
+if (murid.length === 0) { showToast('Tidak ada data', 'warning'); return; }
+var data = [];
+for (var m = 0; m < murid.length; m++) {
+var k = null;
+for (var kk = 0; kk < kelas.length; kk++) {
+if (kelas[kk].id === murid[m].kelasId) { k = kelas[kk]; break; }
+}
+data.push({ 'Nama': murid[m].nama, 'Kelas': k ? k.nama : '-' });
+}
+var wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Murid');
+XLSX.writeFile(wb, 'Data_Murid.xlsx');
+showToast('Export berhasil!');
+}
+
+// ================================================================
+// IMPORT EXCEL
+// ================================================================
+function importMuridExcel() {
+importData = [];
+document.getElementById('importPreview').style.display = 'none';
+document.getElementById('fileInput').value = '';
+new bootstrap.Modal(document.getElementById('modalImportMurid')).show();
+}
+
+function handleImportFile(event) {
+var file = event.target.files[0];
+if (!file) return;
+var reader = new FileReader();
+reader.onload = function(e) {
+try {
+var data = new Uint8Array(e.target.result);
+var workbook = XLSX.read(data, { type: 'array' });
+var jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 });
+var kelasList = DB.getKelas();
+var previewBody = document.getElementById('importPreviewBody');
+var html = '';
+for (var r = 0; r < jsonData.length; r++) {
+var row = jsonData[r];
+if (r === 0 && row[0] && row[0].toString().toLowerCase().includes('nama')) continue;
+var nama = row[0] ? row[0].toString().trim() : '';
+var kelasNama = row[1] ? row[1].toString().trim() : '';
+if (nama && kelasNama) {
+var kelas = null;
+for (var k = 0; k < kelasList.length; k++) {
+if (kelasList[k].nama === kelasNama) { kelas = kelasList[k]; break; }
+}
+html += '<tr><td>' + nama + '</td><td>' + kelasNama + '</td><td>' + (kelas ? '✅ Valid' : '❌ Kelas tidak ditemukan') + '</td></tr>';
+if (kelas) {
+importData.push({ nama: nama, kelasId: kelas.id });
+}
+}
+}
+if (importData.length === 0) { showToast('Tidak ada data valid!', 'warning'); return; }
+previewBody.innerHTML = html;
+document.getElementById('importPreview').style.display = 'block';
+} catch(err) {
+showToast('Error: ' + err.message, 'danger');
+}
+};
+reader.readAsArrayBuffer(file);
+}
+
+function confirmImport() {
+if (importData.length === 0) { showToast('Tidak ada data!', 'warning'); return; }
+var murid = DB.getMurid();
+var added = 0;
+for (var i = 0; i < importData.length; i++) {
+var exists = false;
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].nama.toLowerCase() === importData[i].nama.toLowerCase() && murid[m].kelasId === importData[i].kelasId) {
+exists = true;
+break;
+}
+}
+if (!exists) {
+murid.push({ id: generateId(), nama: importData[i].nama, kelasId: importData[i].kelasId });
+added++;
+}
+}
+DB.setMurid(murid);
+bootstrap.Modal.getInstance(document.getElementById('modalImportMurid')).hide();
+showToast('Berhasil import ' + added + ' murid!');
+renderMuridTable();
+}
+
+function cancelImport() {
+importData = [];
+document.getElementById('importPreview').style.display = 'none';
+bootstrap.Modal.getInstance(document.getElementById('modalImportMurid')).hide();
+}
+
+// ================================================================
+// RENDER: ABSENSI
+// ================================================================
+function renderAbsensi(container) {
+var today = getToday();
+var kelasList = DB.getKelas();
+if (isMurid() && currentUser.kelasId) {
+var newKelas = [];
+for (var k = 0; k < kelasList.length; k++) {
+if (kelasList[k].id === currentUser.kelasId) newKelas.push(kelasList[k]);
+}
+kelasList = newKelas;
+}
+var levels = DB.getLevels();
+var kelasOptions = '';
+for (var l = 0; l < levels.length; l++) {
+var kls = [];
+for (var k = 0; k < kelasList.length; k++) {
+if (kelasList[k].level === levels[l]) kls.push(kelasList[k]);
+}
+for (var k = 0; k < kls.length; k++) {
+kelasOptions += '<option value="' + kls[k].id + '">' + kls[k].nama + '</option>';
+}
+}
+container.innerHTML =
+'<div class="card">' +
+'<div class="card-header"><i class="bi bi-clipboard-check"></i> Absensi Harian</div>' +
+'<div class="card-body">' +
+'<div class="row g-3 mb-4">' +
+'<div class="col-md-4"><label class="form-label fw-semibold">Kelas</label><select id="absenKelas" class="form-select">' + kelasOptions + '</select></div>' +
+'<div class="col-md-3"><label class="form-label fw-semibold">Tanggal</label><input type="date" id="absenTanggal" class="form-control" value="' + today + '"></div>' +
+'<div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" onclick="bukaAbsensi()"><i class="bi bi-pencil"></i> Absen</button></div>' +
+'</div>' +
+'<div id="absenPreview" class="text-muted text-center py-4"><i class="bi bi-hand-index-thumb" style="font-size:2rem;"></i><p>Pilih kelas dan tanggal, klik "Absen"</p></div>' +
+'</div>' +
+'</div>';
+}
+
+function bukaAbsensi() {
+var kelasId = document.getElementById('absenKelas').value;
+var tanggal = document.getElementById('absenTanggal').value;
+if (!kelasId) { showToast('Pilih kelas!', 'warning'); return; }
+
+var murid = getMuridByKelas(kelasId);
+var absensi = getAbsensiByDateAndKelas(tanggal, kelasId);
+var kelas = getKelasById(kelasId);
+
+if (murid.length === 0) {
+document.getElementById('absenPreview').innerHTML = '<div class="alert alert-warning">Tidak ada murid di kelas ini!</div>';
+return;
+}
+
+var absenMap = {};
+for (var a = 0; a < absensi.length; a++) {
+absenMap[absensi[a].muridId] = absensi[a];
+}
+
+var html = '<form id="formAbsensi">' +
+'<input type="hidden" id="absenKelasId" value="' + kelasId + '">' +
+'<input type="hidden" id="absenTanggalVal" value="' + tanggal + '">' +
+'<div class="alert alert-info"><strong>' + (kelas ? kelas.nama : '') + '</strong> | ' + formatDate(tanggal) + ' | Total: ' + murid.length + '</div>' +
+'<div class="table-responsive"><table class="table table-bordered"><thead><tr><th>No</th><th>Nama</th><th style="min-width:280px;">Status</th><th>Catatan</th></tr></thead><tbody>';
+
+for (var m = 0; m < murid.length; m++) {
+var s = murid[m];
+var existing = absenMap[s.id];
+var currentStatus = existing ? existing.status : 'Hadir';
+html += '<tr><td>' + (m+1) + '</td><td>' + s.nama + '</td><td>' +
+'<div class="status-select-wrapper" data-murid="' + s.id + '">' +
+'<button type="button" class="status-btn hadir ' + (currentStatus === 'Hadir' ? 'active' : '') + '" data-status="Hadir" onclick="pilihStatus(this, \'' + s.id + '\')">✅<span class="status-label">Hadir</span></button>' +
+'<button type="button" class="status-btn izin ' + (currentStatus === 'Izin' ? 'active' : '') + '" data-status="Izin" onclick="pilihStatus(this, \'' + s.id + '\')">📝<span class="status-label">Izin</span></button>' +
+'<button type="button" class="status-btn sakit ' + (currentStatus === 'Sakit' ? 'active' : '') + '" data-status="Sakit" onclick="pilihStatus(this, \'' + s.id + '\')">🤒<span class="status-label">Sakit</span></button>' +
+'<button type="button" class="status-btn alpha ' + (currentStatus === 'Alpha' ? 'active' : '') + '" data-status="Alpha" onclick="pilihStatus(this, \'' + s.id + '\')">❌<span class="status-label">Alpha</span></button>' +
+'<button type="button" class="status-btn terlambat ' + (currentStatus === 'Terlambat' ? 'active' : '') + '" data-status="Terlambat" onclick="pilihStatus(this, \'' + s.id + '\')">⏰<span class="status-label">Terlambat</span></button>' +
+'<input type="hidden" name="status[' + s.id + ']" value="' + currentStatus + '">' +
+'</div></td>' +
+'<td><input type="text" name="catatan[' + s.id + ']" class="form-control form-control-sm" placeholder="Catatan" value="' + (existing ? existing.catatan || '' : '') + '"></td></tr>';
+}
+
+html += '</tbody></table></div>' +
+'<button type="button" class="btn btn-success" onclick="simpanAbsensi()"><i class="bi bi-save"></i> Simpan</button>' +
+'</form>';
+
+document.getElementById('absenPreview').innerHTML = html;
+}
+
+function pilihStatus(btn, muridId) {
+var wrapper = btn.closest('.status-select-wrapper');
+var hiddenInput = wrapper.querySelector('input[type="hidden"]');
+var allBtns = wrapper.querySelectorAll('.status-btn');
+for (var b = 0; b < allBtns.length; b++) {
+allBtns[b].classList.remove('active');
+}
+btn.classList.add('active');
+hiddenInput.value = btn.dataset.status;
+}
+
+function simpanAbsensi() {
+var kelasId = document.getElementById('absenKelasId').value;
+var tanggal = document.getElementById('absenTanggalVal').value;
+
+var hiddenInputs = document.querySelectorAll('#formAbsensi input[type="hidden"][name^="status"]');
+var absensi = DB.getAbsensi();
+var newAbsensi = [];
+for (var a = 0; a < absensi.length; a++) {
+if (!(absensi[a].tanggal === tanggal && absensi[a].kelasId === kelasId)) {
+newAbsensi.push(absensi[a]);
+}
+}
+
+for (var h = 0; h < hiddenInputs.length; h++) {
+var input = hiddenInputs[h];
+var muridId = input.name.replace('status[', '').replace(']', '');
+var status = input.value;
+var catatanEl = document.querySelector('input[name="catatan[' + muridId + ']"]');
+var catatan = catatanEl ? catatanEl.value : '';
+newAbsensi.push({
+id: generateId(),
+muridId: muridId,
+kelasId: kelasId,
+tanggal: tanggal,
+status: status,
+catatan: catatan,
+guru: currentUser ? currentUser.username : 'admin'
+});
+}
+
+DB.setAbsensi(newAbsensi);
+showToast('Absensi berhasil disimpan!');
+bukaAbsensi();
+}
+
+// ================================================================
+// RENDER: LAPORAN KELAS
+// ================================================================
+function renderLaporanKelas(container) {
+var kelasList = DB.getKelas();
+if (isMurid() && currentUser.kelasId) {
+var newKelas = [];
+for (var k = 0; k < kelasList.length; k++) {
+if (kelasList[k].id === currentUser.kelasId) newKelas.push(kelasList[k]);
+}
+kelasList = newKelas;
+}
+var levels = DB.getLevels();
+var today = getToday();
+var kelasOptions = '<option value="">-- Pilih Kelas --</option>';
+for (var l = 0; l < levels.length; l++) {
+var kls = [];
+for (var k = 0; k < kelasList.length; k++) {
+if (kelasList[k].level === levels[l]) kls.push(kelasList[k]);
+}
+for (var k = 0; k < kls.length; k++) {
+kelasOptions += '<option value="' + kls[k].id + '">' + kls[k].nama + '</option>';
+}
+}
+container.innerHTML =
+'<div class="card">' +
+'<div class="card-header"><i class="bi bi-file-text"></i> Laporan Harian per Kelas</div>' +
+'<div class="card-body">' +
+'<div class="row g-3 mb-4">' +
+'<div class="col-md-4"><label class="form-label fw-semibold">Kelas</label><select id="lapKelas" class="form-select">' + kelasOptions + '</select></div>' +
+'<div class="col-md-3"><label class="form-label fw-semibold">Tanggal</label><input type="date" id="lapTanggal" class="form-control" value="' + today + '"></div>' +
+'<div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" onclick="tampilLaporanKelas()"><i class="bi bi-search"></i> Tampilkan</button></div>' +
+'</div>' +
+'<div id="lapKelasResult" class="text-muted text-center py-4"><i class="bi bi-search" style="font-size:2rem;"></i><p>Pilih kelas dan tanggal untuk melihat laporan</p></div>' +
+'</div>' +
+'</div>';
+}
+
+function tampilLaporanKelas() {
+var kelasId = document.getElementById('lapKelas').value;
+var tanggal = document.getElementById('lapTanggal').value;
+if (!kelasId) { showToast('Pilih kelas!', 'warning'); return; }
+
+var murid = getMuridByKelas(kelasId);
+var absensi = getAbsensiByDateAndKelas(tanggal, kelasId);
+var kelas = getKelasById(kelasId);
+
+if (murid.length === 0) {
+document.getElementById('lapKelasResult').innerHTML = '<div class="alert alert-warning">Tidak ada murid di kelas ini</div>';
+return;
+}
+
+var counts = getStatusCounts(absensi, murid);
+var chartLabels = ['Hadir', 'Izin', 'Sakit', 'Alpha', 'Terlambat', 'Belum Absen'];
+var chartValues = [];
+for (var i = 0; i < chartLabels.length; i++) {
+chartValues.push(counts[chartLabels[i]] || 0);
+}
+var colors = ['#198754', '#ffc107', '#0dcaf0', '#dc3545', '#6c757d', '#e9ecef'];
+
+var totalHadir = counts.Hadir || 0;
+var totalMurid = murid.length;
+var persentaseKehadiran = totalMurid > 0 ? Math.round((totalHadir / totalMurid) * 100) : 0;
+
+var statusSummaryHtml =
+'<div class="status-summary">' +
+'<div class="status-item hadir"><div class="count">' + (counts.Hadir || 0) + '</div><div class="label">✅ Hadir</div></div>' +
+'<div class="status-item izin"><div class="count">' + (counts.Izin || 0) + '</div><div class="label">📝 Izin</div></div>' +
+'<div class="status-item sakit"><div class="count">' + (counts.Sakit || 0) + '</div><div class="label">🤒 Sakit</div></div>' +
+'<div class="status-item alpha"><div class="count">' + (counts.Alpha || 0) + '</div><div class="label">❌ Alpha</div></div>' +
+'<div class="status-item terlambat"><div class="count">' + (counts.Terlambat || 0) + '</div><div class="label">⏰ Terlambat</div></div>' +
+'<div class="status-item belum"><div class="count">' + (counts['Belum Absen'] || 0) + '</div><div class="label">⬜ Belum</div></div>' +
+'</div>';
+
+var html =
+'<div class="alert alert-info"><strong>📋 ' + (kelas ? kelas.nama : '-') + '</strong> | 📅 ' + formatDate(tanggal) + ' | 👨‍🎓 Total: ' + totalMurid + ' | ✅ Kehadiran: ' + persentaseKehadiran + '%</div>' +
+statusSummaryHtml +
+'<div class="row mb-4">' +
+'<div class="col-md-6"><div class="card"><div class="card-header bg-success-custom">Distribusi Kehadiran</div><div class="card-body"><div class="chart-container-sm"><canvas id="chartLapKelasPie"></canvas></div></div></div></div>' +
+'<div class="col-md-6"><div class="card"><div class="card-header bg-primary">Jumlah per Status</div><div class="card-body"><div class="chart-container-sm"><canvas id="chartLapKelasBar"></canvas></div></div></div></div>' +
+'</div>' +
+'<div class="card"><div class="card-header bg-info text-white">Daftar Murid</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-bordered table-striped mb-0"><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Catatan</th></tr></thead><tbody>';
+
+var absenMap = {};
+for (var a = 0; a < absensi.length; a++) {
+absenMap[absensi[a].muridId] = absensi[a];
+}
+
+var sortedMurid = murid.slice();
+sortedMurid.sort(function(a, b) {
+var statusA = absenMap[a.id] ? absenMap[a.id].status : 'Belum Absen';
+var statusB = absenMap[b.id] ? absenMap[b.id].status : 'Belum Absen';
+var order = { 'Hadir': 0, 'Izin': 1, 'Sakit': 2, 'Terlambat': 3, 'Alpha': 4, 'Belum Absen': 5 };
+return (order[statusA] || 99) - (order[statusB] || 99);
+});
+
+for (var m = 0; m < sortedMurid.length; m++) {
+var s = sortedMurid[m];
+var a = absenMap[s.id];
+var status = a ? a.status : 'Belum Absen';
+html += '<tr><td>' + (m+1) + '</td><td><strong>' + s.nama + '</strong></td><td><span class="badge-status ' + getStatusBadge(status) + '">' + getStatusIcon(status) + ' ' + status + '</span></td><td>' + (a ? a.catatan || '-' : '-') + '</td></tr>';
+}
+
+html += '</tbody></table></div></div></div>' +
+'<div class="mt-3 no-print"><button class="btn btn-success" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>' +
+'<button class="btn btn-primary" onclick="exportLaporanKelasExcel()"><i class="bi bi-file-excel"></i> Export Excel</button></div>';
+
+document.getElementById('lapKelasResult').innerHTML = html;
+
+setTimeout(function() {
+var canvasPie = document.getElementById('chartLapKelasPie');
+var canvasBar = document.getElementById('chartLapKelasBar');
+
+if (canvasPie) {
+if (chartInstances.lapKelasPie) chartInstances.lapKelasPie.destroy();
+chartInstances.lapKelasPie = new Chart(canvasPie, {
+type: 'doughnut',
+data: {
+labels: chartLabels,
+datasets: [{ data: chartValues, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: {
+legend: { position: 'bottom', labels: { font: { size: 11 } } },
+tooltip: {
+callbacks: {
+label: function(context) {
+var total = context.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+return context.label + ': ' + context.parsed + ' (' + (total > 0 ? Math.round((context.parsed / total) * 100) : 0) + '%)';
+}
+}
+}
+}
+}
+});
+}
+
+if (canvasBar) {
+if (chartInstances.lapKelasBar) chartInstances.lapKelasBar.destroy();
+chartInstances.lapKelasBar = new Chart(canvasBar, {
+type: 'bar',
+data: {
+labels: chartLabels,
+datasets: [{ label: 'Jumlah Murid', data: chartValues, backgroundColor: colors, borderColor: colors, borderWidth: 1 }]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: { legend: { display: false } },
+scales: { y: { beginAtZero: true, stepSize: 1, ticks: { stepSize: 1 } } }
+}
+});
+}
+}, 300);
+}
+
+function exportLaporanKelasExcel() {
+var kelasId = document.getElementById('lapKelas').value;
+var tanggal = document.getElementById('lapTanggal').value;
+if (!kelasId) { showToast('Pilih kelas!', 'warning'); return; }
+var murid = getMuridByKelas(kelasId);
+var absensi = getAbsensiByDateAndKelas(tanggal, kelasId);
+var kelas = getKelasById(kelasId);
+var absenMap = {};
+for (var a = 0; a < absensi.length; a++) {
+absenMap[absensi[a].muridId] = absensi[a];
+}
+var data = [];
+for (var m = 0; m < murid.length; m++) {
+var a = absenMap[murid[m].id];
+data.push({ 'No': m+1, 'Nama': murid[m].nama, 'Status': a ? a.status : 'Belum Absen', 'Catatan': a ? a.catatan || '' : '' });
+}
+var wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Laporan');
+XLSX.writeFile(wb, 'Laporan_' + (kelas ? kelas.nama : '') + '_' + tanggal + '.xlsx');
+showToast('Export berhasil!');
+}
+
+// ================================================================
+// RENDER: LAPORAN LEVEL
+// ================================================================
+function renderLaporanLevel(container) {
+var levels = DB.getLevels();
+var today = getToday();
+var levelOptions = '<option value="">-- Pilih Level --</option>';
+for (var l = 0; l < levels.length; l++) {
+levelOptions += '<option value="' + levels[l] + '">Level ' + levels[l] + '</option>';
+}
+container.innerHTML =
+'<div class="card">' +
+'<div class="card-header"><i class="bi bi-bar-chart"></i> Laporan Harian per Level</div>' +
+'<div class="card-body">' +
+'<div class="row g-3 mb-4">' +
+'<div class="col-md-4"><label class="form-label fw-semibold">Level</label><select id="lapLevel" class="form-select">' + levelOptions + '</select></div>' +
+'<div class="col-md-3"><label class="form-label fw-semibold">Tanggal</label><input type="date" id="lapLevelTanggal" class="form-control" value="' + today + '"></div>' +
+'<div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" onclick="tampilLaporanLevel()"><i class="bi bi-search"></i> Tampilkan</button></div>' +
+'</div>' +
+'<div id="lapLevelResult" class="text-muted text-center py-4"><i class="bi bi-search" style="font-size:2rem;"></i><p>Pilih level dan tanggal untuk melihat laporan</p></div>' +
+'</div>' +
+'</div>';
+}
+
+function tampilLaporanLevel() {
+var level = document.getElementById('lapLevel').value;
+var tanggal = document.getElementById('lapLevelTanggal').value;
+if (!level) { showToast('Pilih level!', 'warning'); return; }
+var kelas = DB.getKelas().filter(function(k) { return k.level === level; });
+var murid = DB.getMurid();
+var absensi = DB.getAbsensi().filter(function(a) { return a.tanggal === tanggal; });
+if (kelas.length === 0) {
+document.getElementById('lapLevelResult').innerHTML = '<div class="alert alert-warning">Tidak ada kelas di level ini</div>';
+return;
+}
+
+var data = [], chartLabels = [], chartPersen = [];
+var totalMuridLevel = 0, totalHadirLevel = 0;
+for (var kk = 0; kk < kelas.length; kk++) {
+var k = kelas[kk];
+var muridKelas = [];
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].kelasId === k.id) muridKelas.push(murid[m]);
+}
+var absenKelas = [];
+for (var a = 0; a < absensi.length; a++) {
+if (absensi[a].kelasId === k.id) absenKelas.push(absensi[a]);
+}
+var counts = getStatusCounts(absenKelas, muridKelas);
+var total = muridKelas.length;
+var hadir = counts.Hadir || 0;
+var persen = total > 0 ? Math.round((hadir / total) * 100) : 0;
+totalMuridLevel += total;
+totalHadirLevel += hadir;
+data.push({
+kelas: k.nama,
+total: total,
+hadir: hadir,
+izin: counts.Izin || 0,
+sakit: counts.Sakit || 0,
+alpha: counts.Alpha || 0,
+terlambat: counts.Terlambat || 0,
+belum: counts['Belum Absen'] || 0,
+persen: persen
+});
+chartLabels.push(k.nama);
+chartPersen.push(persen);
+}
+var avgPersen = totalMuridLevel > 0 ? Math.round((totalHadirLevel / totalMuridLevel) * 100) : 0;
+
+var html =
+'<div class="alert alert-info"><strong>📊 Level ' + level + '</strong> | 📅 ' + formatDate(tanggal) + ' | 🏫 ' + kelas.length + ' Kelas | ✅ Rata-rata: ' + avgPersen + '%</div>' +
+'<div class="row mb-4"><div class="col-md-12"><div class="card"><div class="card-header bg-primary">Perbandingan Kehadiran per Kelas</div><div class="card-body"><div class="chart-container"><canvas id="chartLapLevel"></canvas></div></div></div></div></div>' +
+'<div class="card"><div class="card-header bg-info text-white">Rekapitulasi per Kelas</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-bordered table-striped mb-0">' +
+'<thead><tr><th>No</th><th>Kelas</th><th>Total</th><th>✅ Hadir</th><th>📝 Izin</th><th>🤒 Sakit</th><th>❌ Alpha</th><th>⏰ Terlambat</th><th>⬜ Belum</th><th>% Hadir</th></tr></thead><tbody>';
+
+for (var d = 0; d < data.length; d++) {
+var item = data[d];
+var color = item.persen < 80 ? 'text-danger' : item.persen < 90 ? 'text-warning' : 'text-success';
+var barColor = item.persen < 80 ? 'bg-danger' : item.persen < 90 ? 'bg-warning' : 'bg-success';
+html += '<tr><td>' + (d+1) + '</td><td><strong>' + item.kelas + '</strong></td><td>' + item.total + '</td><td><span class="badge bg-success">' + item.hadir + '</span></td><td><span class="badge bg-warning text-dark">' + item.izin + '</span></td><td><span class="badge bg-info">' + item.sakit + '</span></td><td><span class="badge bg-danger">' + item.alpha + '</span></td><td><span class="badge bg-secondary">' + item.terlambat + '</span></td><td><span class="badge bg-light text-dark">' + item.belum + '</span></td>' +
+'<td><div class="d-flex align-items-center gap-2"><strong class="' + color + '">' + item.persen + '%</strong><div class="progress flex-grow-1" style="height:8px;width:60px;"><div class="progress-bar ' + barColor + '" style="width:' + item.persen + '%;"></div></div></div></td></tr>';
+}
+
+html += '</tbody></table></div></div></div>' +
+'<div class="mt-3 no-print"><button class="btn btn-success" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>' +
+'<button class="btn btn-primary" onclick="exportLaporanLevelExcel()"><i class="bi bi-file-excel"></i> Export Excel</button></div>';
+
+document.getElementById('lapLevelResult').innerHTML = html;
+
+setTimeout(function() {
+var ctx = document.getElementById('chartLapLevel');
+if (ctx) {
+if (chartInstances.lapLevel) chartInstances.lapLevel.destroy();
+chartInstances.lapLevel = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: chartLabels,
+datasets: [{ label: 'Persentase Kehadiran (%)', data: chartPersen, backgroundColor: chartPersen.map(function(p) { return p < 80 ? '#dc3545' : p < 90 ? '#ffc107' : '#198754'; }) }]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+plugins: { legend: { display: false }, title: { display: true, text: 'Perbandingan Persentase Kehadiran' } },
+scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function(v) { return v + '%'; } } } }
+}
+});
+}
+}, 200);
+}
+
+function exportLaporanLevelExcel() {
+var level = document.getElementById('lapLevel').value;
+var tanggal = document.getElementById('lapLevelTanggal').value;
+if (!level) { showToast('Pilih level!', 'warning'); return; }
+var kelas = DB.getKelas().filter(function(k) { return k.level === level; });
+var murid = DB.getMurid();
+var absensi = DB.getAbsensi().filter(function(a) { return a.tanggal === tanggal; });
+var data = [];
+for (var kk = 0; kk < kelas.length; kk++) {
+var k = kelas[kk];
+var muridKelas = [];
+for (var m = 0; m < murid.length; m++) {
+if (murid[m].kelasId === k.id) muridKelas.push(murid[m]);
+}
+var absenKelas = [];
+for (var a = 0; a < absensi.length; a++) {
+if (absensi[a].kelasId === k.id) absenKelas.push(absensi[a]);
+}
+var counts = getStatusCounts(absenKelas, muridKelas);
+var total = muridKelas.length;
+var hadir = counts.Hadir || 0;
+var persen = total > 0 ? Math.round((hadir / total) * 100) : 0;
+data.push({
+'No': kk+1,
+'Kelas': k.nama,
+'Total': total,
+'Hadir': hadir,
+'Izin': counts.Izin || 0,
+'Sakit': counts.Sakit || 0,
+'Alpha': counts.Alpha || 0,
+'Terlambat': counts.Terlambat || 0,
+'Belum': counts['Belum Absen'] || 0,
+'Persentase': persen + '%'
+});
+}
+var wb = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Laporan');
+XLSX.writeFile(wb, 'Laporan_Level_' + level + '_' + tanggal + '.xlsx');
+showToast('Export berhasil!');
+}
+
+// ================================================================
+// RENDER: PENGGUNA
+// ================================================================
+function renderPengguna(container) {
+if (!isAdmin()) { container.innerHTML = '<div class="alert alert-danger">Akses ditolak!</div>'; return; }
+var users = DB.getUsers();
+var html =
+'<div class="card">' +
+'<div class="card-header d-flex justify-content-between"><span><i class="bi bi-person-badge"></i> Manajemen Pengguna</span><button class="btn btn-light btn-sm" onclick="tambahPengguna()"><i class="bi bi-plus-circle"></i> Tambah</button></div>' +
+'<div class="card-body">' +
+'<div class="table-responsive"><table class="table table-bordered table-striped"><thead><tr><th>No</th><th>Username</th><th>Role</th><th>Kelas</th><th>Aksi</th></tr></thead><tbody>';
+for (var u = 0; u < users.length; u++) {
+var user = users[u];
+var kelasNama = user.kelasId ? (getKelasById(user.kelasId)?.nama || '-') : '-';
+html += '<tr><td>' + (u+1) + '</td><td><strong>' + user.username + '</strong></td><td><span class="badge-role ' + getRoleBadge(user.role) + '">' + getRoleIcon(user.role) + ' ' + user.role.toUpperCase() + '</span></td><td>' + (user.role === 'murid' ? kelasNama : '-') + '</td>' +
+'<td><button class="btn btn-sm btn-outline-warning" onclick="editPengguna(\'' + user.id + '\')"><i class="bi bi-pencil"></i></button>' +
+(user.username !== 'admin' ? '<button class="btn btn-sm btn-outline-danger" onclick="hapusPengguna(\'' + user.id + '\')"><i class="bi bi-trash"></i></button>' : '<span class="text-muted small">(Admin default)</span>') + '</td></tr>';
+}
+html += '</tbody></table></div><div class="text-muted small">Total: ' + users.length + ' pengguna</div></div></div>';
+container.innerHTML = html;
+}
+
+function tambahPengguna() {
+document.getElementById('penggunaEditId').value = '';
+document.getElementById('penggunaUsername').value = '';
+document.getElementById('penggunaPassword').value = '';
+document.getElementById('penggunaRole').value = 'guru';
+document.getElementById('modalPenggunaTitle').textContent = 'Tambah Pengguna';
+document.getElementById('penggunaKelasGroup').style.display = 'none';
+populatePenggunaKelas();
+new bootstrap.Modal(document.getElementById('modalPengguna')).show();
+}
+
+function editPengguna(id) {
+var users = DB.getUsers();
+var user = null;
+for (var u = 0; u < users.length; u++) {
+if (users[u].id === id) { user = users[u]; break; }
+}
+if (!user) return;
+document.getElementById('penggunaEditId').value = id;
+document.getElementById('penggunaUsername').value = user.username;
+document.getElementById('penggunaPassword').value = '';
+document.getElementById('penggunaRole').value = user.role;
+document.getElementById('modalPenggunaTitle').textContent = 'Edit Pengguna';
+if (user.role === 'murid') {
+document.getElementById('penggunaKelasGroup').style.display = 'block';
+populatePenggunaKelas(user.kelasId);
+} else {
+document.getElementById('penggunaKelasGroup').style.display = 'none';
+}
+new bootstrap.Modal(document.getElementById('modalPengguna')).show();
+}
+
+function hapusPengguna(id) {
+if (!confirm('Yakin ingin menghapus pengguna ini?')) return;
+var users = DB.getUsers();
+var newUsers = [];
+for (var u = 0; u < users.length; u++) {
+if (users[u].id !== id) newUsers.push(users[u]);
+}
+DB.setUsers(newUsers);
+showToast('Pengguna dihapus');
+renderPengguna(document.getElementById('pageContent'));
+}
+
+function populatePenggunaKelas(selectedId) {
+var select = document.getElementById('penggunaKelas');
+var kelas = DB.getKelas();
+var levels = DB.getLevels();
+var html = '<option value="">-- Pilih Kelas --</option>';
+for (var l = 0; l < levels.length; l++) {
+var kls = [];
+for (var k = 0; k < kelas.length; k++) {
+if (kelas[k].level === levels[l]) kls.push(kelas[k]);
+}
+for (var k = 0; k < kls.length; k++) {
+html += '<option value="' + kls[k].id + '" ' + (kls[k].id === selectedId ? 'selected' : '') + '>' + kls[k].nama + '</option>';
+}
+}
+select.innerHTML = html;
+}
+
+function simpanPengguna() {
+var id = document.getElementById('penggunaEditId').value;
+var username = document.getElementById('penggunaUsername').value.trim();
+var password = document.getElementById('penggunaPassword').value.trim();
+var role = document.getElementById('penggunaRole').value;
+var kelasId = document.getElementById('penggunaKelas').value;
+if (!username) { showToast('Username harus diisi!', 'warning'); return; }
+if (role === 'murid' && !kelasId) { showToast('Pilih kelas untuk role Murid!', 'warning'); return; }
+var users = DB.getUsers();
+var dup = false;
+for (var u = 0; u < users.length; u++) {
+if (users[u].username.toLowerCase() === username.toLowerCase() && users[u].id !== id) {
+dup = true;
+break;
+}
+}
+if (dup) { showToast('Username sudah digunakan!', 'danger'); return; }
+if (id) {
+for (var u = 0; u < users.length; u++) {
+if (users[u].id === id) {
+users[u].username = username;
+if (password) users[u].password = password;
+users[u].role = role;
+users[u].kelasId = role === 'murid' ? kelasId : null;
+break;
+}
+}
+showToast('Pengguna diupdate');
+} else {
+if (!password) { showToast('Password harus diisi!', 'warning'); return; }
+users.push({ id: generateId(), username: username, password: password, role: role, kelasId: role === 'murid' ? kelasId : null });
+showToast('Pengguna ditambahkan');
+}
+DB.setUsers(users);
+bootstrap.Modal.getInstance(document.getElementById('modalPengguna')).hide();
+renderPengguna(document.getElementById('pageContent'));
+}
+
+document.addEventListener('change', function(e) {
+if (e.target.id === 'penggunaRole') {
+var group = document.getElementById('penggunaKelasGroup');
+if (e.target.value === 'murid') {
+group.style.display = 'block';
+populatePenggunaKelas();
+} else {
+group.style.display = 'none';
+}
+}
+});
+
+// ================================================================
+// RENDER: PENGATURAN
+// ================================================================
+function renderPengaturan(container) {
+if (!isAdmin()) { container.innerHTML = '<div class="alert alert-danger">Akses ditolak!</div>'; return; }
+var p = DB.getPengaturan();
+var logs = DB.getLogs();
+var logHtml = '';
+for (var l = 0; l < Math.min(logs.length, 50); l++) {
+var log = logs[l];
+logHtml += '<tr><td>' + new Date(log.waktu).toLocaleString('id-ID') + '</td><td>' + (log.user || '-') + '</td><td>' + log.aktivitas + '</td></tr>';
+}
+container.innerHTML =
+'<div class="card">' +
+'<div class="card-header"><i class="bi bi-gear"></i> Pengaturan</div>' +
+'<div class="card-body">' +
+'<form id="formPengaturan" onsubmit="simpanPengaturan(event)">' +
+'<div class="row"><div class="col-md-6"><div class="mb-3"><label class="form-label fw-semibold">Nama Sekolah</label><input type="text" id="setNamaSekolah" class="form-control" value="' + p.nama_sekolah + '"></div></div>' +
+'<div class="col-md-6"><div class="mb-3"><label class="form-label fw-semibold">Tahun Pelajaran</label><input type="text" id="setTahunPelajaran" class="form-control" value="' + p.tahun_pelajaran + '"></div></div></div>' +
+'<div class="row"><div class="col-md-6"><div class="mb-3"><label class="form-label fw-semibold">Logo URL</label><input type="text" id="setLogo" class="form-control" value="' + (p.logo || '') + '"></div></div>' +
+'<div class="col-md-6"><div class="mb-3"><label class="form-label fw-semibold">Preview</label><div>' + (p.logo ? '<img src="' + p.logo + '" alt="Logo" style="height:80px;border-radius:8px;border:1px solid #ddd;padding:5px;">' : '<span class="text-muted">Belum ada logo</span>') + '</div></div></div></div>' +
+'<button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>' +
+'</form>' +
+'<hr><h5>Log Aktivitas</h5>' +
+'<div class="table-responsive" style="max-height:300px;overflow-y:auto;">' +
+'<table class="table table-sm table-striped"><thead><tr><th>Waktu</th><th>User</th><th>Aktivitas</th></tr></thead><tbody>' +
+(logs.length > 0 ? logHtml : '<tr><td colspan="3" class="text-center text-muted">Belum ada aktivitas</td></tr>') +
+'</tbody></table>' +
+'</div>' +
+'</div>' +
+'</div>';
+}
+
+function simpanPengaturan(e) {
+e.preventDefault();
+var p = DB.getPengaturan();
+p.nama_sekolah = document.getElementById('setNamaSekolah').value.trim() || p.nama_sekolah;
+p.tahun_pelajaran = document.getElementById('setTahunPelajaran').value.trim() || p.tahun_pelajaran;
+p.logo = document.getElementById('setLogo').value.trim() || '';
+p.headline = 'Rekapitulasi Absensi ' + p.nama_sekolah;
+DB.setPengaturan(p);
+updateNavInfo();
+updateLoginInfo();
+var logs = DB.getLogs();
+logs.unshift({ waktu: new Date().toISOString(), user: currentUser?.username || 'admin', aktivitas: 'Update pengaturan' });
+DB.setLogs(logs);
+showToast('Pengaturan disimpan!');
+navigateTo('pengaturan');
+}
+
+// ================================================================
+// GLOBAL FUNCTIONS
+// ================================================================
+window.navigateTo = navigateTo;
+window.tambahKelas = tambahKelas;
+window.editKelas = editKelas;
+window.hapusKelas = hapusKelas;
+window.simpanKelas = simpanKelas;
+window.tambahMurid = tambahMurid;
+window.editMurid = editMurid;
+window.hapusMurid = hapusMurid;
+window.simpanMurid = simpanMurid;
+window.filterMurid = filterMurid;
+window.exportMuridExcel = exportMuridExcel;
+window.importMuridExcel = importMuridExcel;
+window.handleImportFile = handleImportFile;
+window.confirmImport = confirmImport;
+window.cancelImport = cancelImport;
+window.bukaAbsensi = bukaAbsensi;
+window.pilihStatus = pilihStatus;
+window.simpanAbsensi = simpanAbsensi;
+window.tampilLaporanKelas = tampilLaporanKelas;
+window.exportLaporanKelasExcel = exportLaporanKelasExcel;
+window.tampilLaporanLevel = tampilLaporanLevel;
+window.exportLaporanLevelExcel = exportLaporanLevelExcel;
+window.tambahPengguna = tambahPengguna;
+window.editPengguna = editPengguna;
+window.hapusPengguna = hapusPengguna;
+window.simpanPengguna = simpanPengguna;
+window.bukaEditHeader = bukaEditHeader;
+window.simpanEditHeader = simpanEditHeader;
+window.filterDashboardLevel = filterDashboardLevel;
+window.logout = logout;
+
+console.log('🚀 Aplikasi Absensi SMAN 1 Kota Depok siap!');
+console.log('👤 Default login: admin / admin123 (tidak ditampilkan)');
+</script>
+
+</body>
+</html>
